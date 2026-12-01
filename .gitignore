@@ -2,4 +2,4 @@
 .venv/
 __pycache__/
 .DS_Store
-data/energy.db
+data/energy.dbdata/energy.db
