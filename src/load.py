@@ -43,8 +43,8 @@ STATES = [
     ("NM", "New Mexico",    "Southwest",    "Permian"),
     ("LA", "Louisiana",     "Gulf Coast",   "Haynesville"),
     ("OK", "Oklahoma",      "Midcontinent", "Anadarko"),
-    ("PA", "Pennsylvania",  "Appalachia",   "Appalachian (Marcellus)"),
-    ("WV", "West Virginia", "Appalachia",   "Appalachian (Marcellus/Utica)"),
+    ("PA", "Pennsylvania",  "Appalachia",   "Appalachian"),
+    ("WV", "West Virginia", "Appalachia",   "Appalachian"),
 ]
 
 # EIA process code -> our column name
