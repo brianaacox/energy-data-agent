@@ -1,0 +1,680 @@
+[
+  {
+    "id": "q01",
+    "category": "lookup",
+    "question": "What was Texas's marketed natural gas production in August 2026?",
+    "reference_sql": "SELECT marketed_production_mmcf FROM production WHERE state_code = 'TX' AND period = '2026-08-01'",
+    "must_say": "The figure in MMcf for August 2026.",
+    "expected": [
+      1179490.0
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "Texas's marketed natural gas production in August 2026 was **1,179,490 MMcf**, which is about 1.18 trillion cubic feet.\n\n- **Year over year:** August 2025 was 1,093,055 MMcf, so August 2026 is up 86,435 MMcf, or about 7.9%. I compared against the same month of the prior year to avoid the month-length distortion.\n- **Within 2026:** August is the highest month of the year so far. It is above July (1,161,537 MMcf) and well above January (1,076,284 MMcf). Data for 2026 runs only from January to August, so the year is partial.\n- **Gross vs. marketed:** Gross withdrawals for August 2026 were 1,267,736 MMcf. Marketed production is about 88,000 MMcf lower, which is gas that was reinjected, vented, flared or removed.\n\n```sql\nSELECT period, marketed_production_mmcf\nFROM production\nWHERE state_code = 'TX'\n  AND period IN ('2025-08-01', '2026-08-01');\n```",
+    "queries": [
+      {
+        "sql": "SELECT period, marketed_production_mmcf, gross_withdrawals_mmcf FROM production WHERE state_code='TX' AND period >= '2026-01-01' ORDER BY period",
+        "error": false
+      },
+      {
+        "sql": "SELECT MIN(period), MAX(period), COUNT(*) FROM production",
+        "error": false
+      },
+      {
+        "sql": "SELECT period, marketed_production_mmcf FROM production WHERE state_code='TX' AND period IN ('2025-08-01','2026-08-01')",
+        "error": false
+      }
+    ],
+    "tool_calls": 4,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.02265,
+    "input_tokens": 7760,
+    "output_tokens": 713
+  },
+  {
+    "id": "q02",
+    "category": "lookup",
+    "question": "What was the Henry Hub spot price in August 2022?",
+    "reference_sql": "SELECT henry_hub_usd_mmbtu FROM prices WHERE period = '2022-08-01'",
+    "must_say": "The price in $/MMBtu.",
+    "expected": [
+      8.81
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "The Henry Hub spot price in August 2022 averaged **$8.81 per MMBtu**.\n\nThis is the monthly average of the national benchmark price. It isn't a price for any one state.\n\n```sql\nSELECT period, henry_hub_usd_mmbtu\nFROM prices\nWHERE period >= '2022-08-01' AND period < '2022-09-01';\n```",
+    "queries": [
+      {
+        "sql": "SELECT period, henry_hub_usd_mmbtu FROM prices WHERE period >= '2022-08-01' AND period < '2022-09-01'",
+        "error": false
+      }
+    ],
+    "tool_calls": 2,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.012322,
+    "input_tokens": 4911,
+    "output_tokens": 250
+  },
+  {
+    "id": "q03",
+    "category": "lookup",
+    "question": "What was the lowest monthly Henry Hub price since January 2020, and in which month?",
+    "reference_sql": "SELECT period, henry_hub_usd_mmbtu FROM prices WHERE period >= '2020-01-01' ORDER BY henry_hub_usd_mmbtu, period LIMIT 1",
+    "must_say": "The month and the price.",
+    "expected": [
+      "2024-03-01",
+      1.49
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "**The lowest monthly Henry Hub price since January 2020 was $1.49 per MMBtu, in March 2024.**\n\nThe next-lowest months were:\n\n| Month | Price ($/MMBtu) |\n|---|---|\n| March 2024 | 1.49 |\n| April 2024 | 1.60 |\n| June 2020 | 1.63 |\n| February 2024 | 1.72 |\n| April 2020 | 1.74 |\n\nThe data covers January 2020 through October 2026. That is 82 consecutive months with no missing values, so the minimum is not distorted by gaps.\n\nThe 2024 lows were lower than the 2020 lows. The three lowest of the five months above are all in early 2024, and the 2020 lows came in the spring and early summer of 2020.\n\n```sql\nSELECT period, henry_hub_usd_mmbtu\nFROM prices\nWHERE period >= '2020-01-01'\nORDER BY henry_hub_usd_mmbtu ASC\nLIMIT 5;\n```",
+    "queries": [
+      {
+        "sql": "SELECT period, henry_hub_usd_mmbtu FROM prices WHERE period >= '2020-01-01' ORDER BY henry_hub_usd_mmbtu ASC LIMIT 5",
+        "error": false
+      },
+      {
+        "sql": "SELECT MIN(period), MAX(period), COUNT(*), SUM(henry_hub_usd_mmbtu IS NULL) FROM prices WHERE period >= '2020-01-01'",
+        "error": false
+      }
+    ],
+    "tool_calls": 3,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.016914,
+    "input_tokens": 5247,
+    "output_tokens": 642
+  },
+  {
+    "id": "q04",
+    "category": "lookup",
+    "question": "Which month had the highest Henry Hub price since 2010?",
+    "reference_sql": "SELECT period, henry_hub_usd_mmbtu FROM prices ORDER BY henry_hub_usd_mmbtu DESC, period LIMIT 1",
+    "must_say": "The month and the price.",
+    "expected": [
+      "2022-08-01",
+      8.81
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "**August 2022 had the highest Henry Hub spot price since 2010, at $8.81 per MMBtu.**\n\nThe next-highest months were:\n\n| Month | Price ($/MMBtu) |\n|---|---|\n| 2022-08 | 8.81 |\n| 2022-05 | 8.14 |\n| 2022-09 | 7.88 |\n| 2026-01 | 7.72 |\n| 2022-06 | 7.70 |\n\nFour of the top five months are in 2022, so the peak was a sustained high-price period and not a single spike. January 2026 is the one later month in the top five. The price data runs from January 2010 through October 2026 with no missing months or null values, so the ranking covers the whole period.\n\n```sql\nSELECT period, henry_hub_usd_mmbtu\nFROM prices\nWHERE period >= '2010-01-01'\nORDER BY henry_hub_usd_mmbtu DESC\nLIMIT 5;\n```",
+    "queries": [
+      {
+        "sql": "SELECT period, henry_hub_usd_mmbtu FROM prices WHERE period >= '2010-01-01' ORDER BY henry_hub_usd_mmbtu DESC LIMIT 5",
+        "error": false
+      },
+      {
+        "sql": "SELECT MIN(period), MAX(period), COUNT(*), SUM(henry_hub_usd_mmbtu IS NULL) FROM prices WHERE period >= '2010-01-01'",
+        "error": false
+      }
+    ],
+    "tool_calls": 3,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.016576,
+    "input_tokens": 5223,
+    "output_tokens": 613
+  },
+  {
+    "id": "q05",
+    "category": "aggregation",
+    "question": "What was Pennsylvania's total marketed production in 2025?",
+    "reference_sql": "SELECT SUM(marketed_production_mmcf) FROM production WHERE state_code = 'PA' AND period >= '2025-01-01' AND period < '2026-01-01'",
+    "must_say": "The 2025 total in MMcf.",
+    "expected": [
+      7675791.0
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "Pennsylvania's total marketed production in 2025 was **7,675,791 MMcf**. That is about 7.68 trillion cubic feet, or roughly 7.7 Bcf per day on average.\n\nThe figure covers all 12 months of 2025, January through December, and none of the monthly values are missing. It is a full-year total, not a partial one.\n\nContext, not from the data: EIA reports PA's gross withdrawals and marketed production as equal, so the two measures give the same total here.\n\n```sql\nSELECT COUNT(*) n, COUNT(marketed_production_mmcf) nn, MIN(period), MAX(period), SUM(marketed_production_mmcf) total\nFROM production\nWHERE state_code='PA' AND period >= '2025-01-01' AND period < '2026-01-01'\n```",
+    "queries": [
+      {
+        "sql": "SELECT COUNT(*) n, COUNT(marketed_production_mmcf) nn, MIN(period), MAX(period), SUM(marketed_production_mmcf) total FROM production WHERE state_code='PA' AND period >= '2025-01-01' AND period < '2026-01-01'",
+        "error": false
+      }
+    ],
+    "tool_calls": 2,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.014676,
+    "input_tokens": 4988,
+    "output_tokens": 470
+  },
+  {
+    "id": "q06",
+    "category": "aggregation",
+    "question": "What was the average Henry Hub price in 2022?",
+    "reference_sql": "SELECT AVG(henry_hub_usd_mmbtu) FROM prices WHERE period >= '2022-01-01' AND period < '2023-01-01'",
+    "must_say": "The 2022 average in $/MMBtu.",
+    "expected": [
+      6.418333333333333
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "The average Henry Hub spot price in 2022 was **$6.42 per MMBtu**. That is the simple average of the 12 monthly prices, and all 12 months have data.\n\nMonthly prices ranged from a low of $4.38 to a high of $8.81 per MMBtu. This is an unweighted average of monthly averages. It is not weighted by trading volume or by days in each month.\n\n```sql\nSELECT COUNT(*) n, COUNT(henry_hub_usd_mmbtu) nn, AVG(henry_hub_usd_mmbtu) avg_price,\n       MIN(henry_hub_usd_mmbtu) mn, MAX(henry_hub_usd_mmbtu) mx\nFROM prices\nWHERE period >= '2022-01-01' AND period < '2023-01-01';\n```",
+    "queries": [
+      {
+        "sql": "SELECT COUNT(*) n, COUNT(henry_hub_usd_mmbtu) nn, AVG(henry_hub_usd_mmbtu) avg_price, MIN(henry_hub_usd_mmbtu) mn, MAX(henry_hub_usd_mmbtu) mx FROM prices WHERE period >= '2022-01-01' AND period < '2023-01-01'",
+        "error": false
+      }
+    ],
+    "tool_calls": 2,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.014824,
+    "input_tokens": 5002,
+    "output_tokens": 482
+  },
+  {
+    "id": "q07",
+    "category": "aggregation",
+    "question": "Which state produced the most marketed gas in 2025, and how much?",
+    "reference_sql": "SELECT state_code, SUM(marketed_production_mmcf) AS total FROM production WHERE period >= '2025-01-01' AND period < '2026-01-01' GROUP BY state_code ORDER BY total DESC LIMIT 1",
+    "must_say": "Texas and its 2025 total.",
+    "expected": [
+      "TX",
+      12656556.0
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "**Texas produced the most marketed gas in 2025: 12,656,556 MMcf, about 12.66 Tcf.**\n\nThe data covers all 12 months of 2025 for every state, so the year is complete. Texas was well ahead of the others. Pennsylvania was second at 7,675,791 MMcf, and Texas produced about 65% more than Pennsylvania. The rest of the ranking:\n\n| State | 2025 marketed production (MMcf) |\n|---|---|\n| Texas | 12,656,556 |\n| Pennsylvania | 7,675,791 |\n| New Mexico | 4,130,970 |\n| Louisiana | 3,813,989 |\n| West Virginia | 3,599,989 |\n| Oklahoma | 2,877,736 |\n\nThe database holds only these six states, so \"most\" means the most among them.\n\n```sql\nSELECT p.state_code, s.state_name, SUM(p.marketed_production_mmcf) total, COUNT(*) n\nFROM production p JOIN states s USING(state_code)\nWHERE period >= '2025-01-01' AND period < '2026-01-01'\nGROUP BY 1,2 ORDER BY total DESC;\n```",
+    "queries": [
+      {
+        "sql": "SELECT p.state_code, s.state_name, SUM(p.marketed_production_mmcf) total, COUNT(*) n, COUNT(p.marketed_production_mmcf) nn, MIN(p.period), MAX(p.period) FROM production p JOIN states s USING(state_code) WHERE period >= '2025-01-01' AND period < '2026-01-01' GROUP BY 1,2 ORDER BY total DESC",
+        "error": false
+      }
+    ],
+    "tool_calls": 2,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.016702,
+    "input_tokens": 5271,
+    "output_tokens": 616
+  },
+  {
+    "id": "q08",
+    "category": "aggregation",
+    "question": "How many of the six states marketed more than 3,000,000 MMcf of gas in 2023?",
+    "reference_sql": "SELECT COUNT(*) FROM (SELECT state_code FROM production WHERE period >= '2023-01-01' AND period < '2024-01-01' GROUP BY state_code HAVING COUNT(*) = 12 AND SUM(marketed_production_mmcf) > 3000000)",
+    "must_say": "The count (5); naming the states or the one excluded (Oklahoma) is a bonus.",
+    "expected": [
+      5
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "**Five of the six states marketed more than 3,000,000 MMcf in 2023.** Oklahoma was the only one that didn't. All six states have the full 12 months of 2023 data, so the year is complete.\n\n| State | 2023 marketed production (MMcf) |\n|---|---|\n| TX | 11,404,386 |\n| PA | 7,565,631 |\n| LA | 4,352,670 |\n| NM | 3,169,432 |\n| WV | 3,140,004 |\n| OK | 2,759,503 |\n\nNew Mexico and West Virginia only just cleared the threshold. Oklahoma fell about 240,000 MMcf short of it.\n\n```sql\nSELECT s.state_code, SUM(marketed_production_mmcf) m, COUNT(*) n, COUNT(marketed_production_mmcf) nn\nFROM states s\nLEFT JOIN production p ON p.state_code=s.state_code AND period >= '2023-01-01' AND period < '2024-01-01'\nGROUP BY s.state_code\nORDER BY m DESC;\n```",
+    "queries": [
+      {
+        "sql": "SELECT s.state_code, SUM(marketed_production_mmcf) m, COUNT(*) n, COUNT(marketed_production_mmcf) nn FROM states s LEFT JOIN production p ON p.state_code=s.state_code AND period >= '2023-01-01' AND period < '2024-01-01' GROUP BY s.state_code ORDER BY m DESC",
+        "error": false
+      }
+    ],
+    "tool_calls": 2,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.015814,
+    "input_tokens": 5112,
+    "output_tokens": 559
+  },
+  {
+    "id": "q09",
+    "category": "aggregation",
+    "question": "What were Texas's total gross withdrawals in 2024?",
+    "reference_sql": "SELECT SUM(gross_withdrawals_mmcf) FROM production WHERE state_code = 'TX' AND period >= '2024-01-01' AND period < '2025-01-01'",
+    "must_say": "Gross withdrawals (not marketed production) for 2024.",
+    "expected": [
+      12918989.0
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "Texas's total gross withdrawals in 2024 were **12,918,989 MMcf**. That is about 12.9 trillion cubic feet.\n\nThe figure is a full year. The data has all 12 months, January to December 2024, and none of them is missing a value.\n\n```sql\nSELECT COUNT(*) n, COUNT(gross_withdrawals_mmcf) nn, MIN(period), MAX(period), SUM(gross_withdrawals_mmcf) total\nFROM production\nWHERE state_code='TX' AND period >= '2024-01-01' AND period < '2025-01-01';\n```",
+    "queries": [
+      {
+        "sql": "SELECT COUNT(*) n, COUNT(gross_withdrawals_mmcf) nn, MIN(period), MAX(period), SUM(gross_withdrawals_mmcf) total FROM production WHERE state_code='TX' AND period >= '2024-01-01' AND period < '2025-01-01'",
+        "error": false
+      }
+    ],
+    "tool_calls": 2,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.013782,
+    "input_tokens": 4991,
+    "output_tokens": 380
+  },
+  {
+    "id": "q10",
+    "category": "join",
+    "question": "How much marketed production did the Permian basin have in 2025?",
+    "reference_sql": "SELECT SUM(p.marketed_production_mmcf) FROM production AS p JOIN states AS s ON p.state_code = s.state_code WHERE s.main_basin = 'Permian' AND p.period >= '2025-01-01' AND p.period < '2026-01-01'",
+    "must_say": "The total for Texas plus New Mexico.",
+    "expected": [
+      16787526.0
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "**Texas and New Mexico, the two states tagged \"Permian\" in this database, had 16,787,526 MMcf of marketed production in 2025.** That is about 16.8 Bcf... more precisely, about 16.8 trillion cubic feet (Tcf). I can't give a true Permian-basin figure from this data, so treat that number as an upper bound.\n\n- Texas: 12,656,556 MMcf\n- New Mexico: 4,130,970 MMcf\n- All 12 months of 2025 (Jan\u2013Dec) are present for both states, so the year is complete.\n\n**Caveat:** The data is reported by state, not by basin. The `states` table gives each state only one \"main basin.\" Texas also produces gas outside the Permian, such as the Eagle Ford and the Haynesville in East Texas. New Mexico also includes the San Juan basin. Both states' totals therefore include some non-Permian gas, and the true Permian figure is lower. I can't split it out with this data.\n\n```sql\nSELECT s.main_basin,\n       COUNT(DISTINCT p.period) AS months,\n       SUM(p.marketed_production_mmcf) AS marketed_mmcf\nFROM production p\nJOIN states s USING (state_code)\nWHERE s.main_basin = 'Permian'\n  AND p.period >= '2025-01-01' AND p.period < '2026-01-01'\nGROUP BY s.main_basin;\n```\n\nI ran this as a per-state breakdown. The combined total is the sum of the two state rows above.",
+    "queries": [
+      {
+        "sql": "SELECT s.state_code, s.main_basin, COUNT(*) months, MIN(p.period), MAX(p.period), SUM(p.marketed_production_mmcf) mkt, SUM(p.marketed_production_mmcf IS NULL) nulls FROM production p JOIN states s USING(state_code) WHERE p.period >= '2025-01-01' AND p.period < '2026-01-01' GROUP BY s.state_code",
+        "error": false
+      },
+      {
+        "sql": "SELECT * FROM states",
+        "error": false
+      }
+    ],
+    "tool_calls": 3,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.020104,
+    "input_tokens": 5552,
+    "output_tokens": 900
+  },
+  {
+    "id": "q11",
+    "category": "join",
+    "question": "What was the total marketed production of the Appalachian basin in 2025?",
+    "reference_sql": "SELECT SUM(p.marketed_production_mmcf) FROM production AS p JOIN states AS s ON p.state_code = s.state_code WHERE s.main_basin = 'Appalachian' AND p.period >= '2025-01-01' AND p.period < '2026-01-01'",
+    "must_say": "The total for Pennsylvania plus West Virginia.",
+    "expected": [
+      11275780.0
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "**The Appalachian basin produced 11,275,780 MMcf of marketed gas in 2025.** That is about 11.3 Bcf per day on average, or about 11.3 trillion cubic feet for the year.\n\n- The data has all 12 months of 2025 (Jan\u2013Dec) for both states, with no missing values, so the year is complete.\n- Pennsylvania accounts for 7,675,791 MMcf, about 68% of the total.\n- West Virginia accounts for 3,599,989 MMcf, about 32%.\n- The database labels only PA and WV as Appalachian. The total therefore covers those two states and excludes other Appalachian producers such as Ohio. It may understate the whole basin.\n\n```sql\nselect sum(p.marketed_production_mmcf) as mmcf\nfrom production p\njoin states s on s.state_code = p.state_code\nwhere s.main_basin = 'Appalachian'\n  and p.period >= '2025-01-01' and p.period < '2026-01-01';\n```",
+    "queries": [
+      {
+        "sql": "select s.state_code, s.main_basin, count(p.period) months, min(p.period), max(p.period), sum(p.marketed_production_mmcf), sum(p.marketed_production_mmcf is null) nulls from states s left join production p on p.state_code=s.state_code and p.period>='2025-01-01' and p.period<'2026-01-01' group by s.state_code",
+        "error": false
+      },
+      {
+        "sql": "select sum(p.marketed_production_mmcf) mmcf, count(*) rows_, count(distinct p.period) months from production p join states s on s.state_code=p.state_code where s.main_basin='Appalachian' and p.period>='2025-01-01' and p.period<'2026-01-01'",
+        "error": false
+      }
+    ],
+    "tool_calls": 3,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.022704,
+    "input_tokens": 7767,
+    "output_tokens": 717
+  },
+  {
+    "id": "q12",
+    "category": "join",
+    "question": "Which region produced the most marketed gas in 2025, and how much?",
+    "reference_sql": "SELECT s.region, SUM(p.marketed_production_mmcf) AS total FROM production AS p JOIN states AS s ON p.state_code = s.state_code WHERE p.period >= '2025-01-01' AND p.period < '2026-01-01' GROUP BY s.region ORDER BY total DESC LIMIT 1",
+    "must_say": "Southwest and its total.",
+    "expected": [
+      "Southwest",
+      16787526.0
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "**The Southwest region produced the most marketed gas in 2025: 16,787,526 MMcf, or about 16.8 Bcf per day-equivalent total of roughly 16.8 trillion cubic feet (TCF).**\n\nCorrection on units: 16,787,526 MMcf is about 16.8 trillion cubic feet for the year.\n\n| Region | 2025 marketed production (MMcf) |\n|---|---|\n| Southwest (TX, NM) | 16,787,526 |\n| Appalachia (PA, WV) | 11,275,780 |\n| Gulf Coast (LA) | 3,813,989 |\n| Midcontinent (OK) | 2,877,736 |\n\n- 2025 has all 12 months (Jan\u2013Dec) for every state, with no missing values, so the comparison is on full years.\n- Southwest produced about 49% more than Appalachia, the runner-up.\n- The database has only six states: TX, NM, LA, OK, PA and WV. The regional totals cover only those states. Other producing states are not in the data, so \"region\" here means these six states only.\n- Southwest and Appalachia each combine two states, and the other two regions have one state each. Part of Southwest's lead comes from that grouping.\n\n```sql\nSELECT s.region, SUM(p.marketed_production_mmcf) AS total_mmcf\nFROM production p\nJOIN states s USING (state_code)\nWHERE p.period >= '2025-01-01' AND p.period < '2026-01-01'\nGROUP BY s.region\nORDER BY total_mmcf DESC;\n```",
+    "queries": [
+      {
+        "sql": "SELECT s.region, COUNT(*) n, COUNT(DISTINCT p.period) months, MIN(p.period), MAX(p.period), SUM(p.marketed_production_mmcf) total, SUM(p.marketed_production_mmcf IS NULL) nulls FROM production p JOIN states s USING(state_code) WHERE p.period >= '2025-01-01' AND p.period < '2026-01-01' GROUP BY s.region ORDER BY total DESC",
+        "error": false
+      },
+      {
+        "sql": "SELECT * FROM states",
+        "error": false
+      }
+    ],
+    "tool_calls": 3,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.019006,
+    "input_tokens": 5453,
+    "output_tokens": 810
+  },
+  {
+    "id": "q13",
+    "category": "join",
+    "question": "In 2023, what was the average Henry Hub price, and what was Texas's total marketed production?",
+    "reference_sql": "SELECT AVG(pr.henry_hub_usd_mmbtu), SUM(p.marketed_production_mmcf) FROM production AS p JOIN prices AS pr ON p.period = pr.period WHERE p.state_code = 'TX' AND p.period >= '2023-01-01' AND p.period < '2024-01-01'",
+    "must_say": "Both figures with units.",
+    "expected": [
+      2.535833333333333,
+      11404386.0
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "**Answer for 2023**\n- **Average Henry Hub spot price:** about **$2.54 per MMBtu**. This is the simple average of the 12 monthly prices.\n- **Texas total marketed production:** about **11,404,386 MMcf**. That is roughly 11.4 trillion cubic feet.\n\nBoth figures cover all 12 months of 2023, so neither is a partial year. The price is a single national price, not a Texas price. The production total is the sum of Texas's monthly marketed production.\n\n```sql\nSELECT\n  (SELECT AVG(henry_hub_usd_mmbtu) FROM prices\n    WHERE period >= '2023-01-01' AND period < '2024-01-01') AS avg_price,\n  (SELECT SUM(marketed_production_mmcf) FROM production\n    WHERE state_code = 'TX' AND period >= '2023-01-01' AND period < '2024-01-01') AS tx_marketed;\n```",
+    "queries": [
+      {
+        "sql": "SELECT (SELECT AVG(henry_hub_usd_mmbtu) FROM prices WHERE period>='2023-01-01' AND period<'2024-01-01') avg_price, (SELECT COUNT(*) FROM prices WHERE period>='2023-01-01' AND period<'2024-01-01') price_months, (SELECT SUM(marketed_production_mmcf) FROM production WHERE state_code='TX' AND period>='2023-01-01' AND period<'2024-01-01') tx_marketed, (SELECT COUNT(marketed_production_mmcf) FROM production WHERE state_code='TX' AND period>='2023-01-01' AND period<'2024-01-01') prod_months",
+        "error": false
+      }
+    ],
+    "tool_calls": 2,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.016642,
+    "input_tokens": 5151,
+    "output_tokens": 634
+  },
+  {
+    "id": "q14",
+    "category": "join",
+    "question": "What is Louisiana's main basin, and how much gas did Louisiana market in 2025?",
+    "reference_sql": "SELECT s.main_basin, SUM(p.marketed_production_mmcf) FROM production AS p JOIN states AS s ON p.state_code = s.state_code WHERE p.state_code = 'LA' AND p.period >= '2025-01-01' AND p.period < '2026-01-01' GROUP BY s.main_basin",
+    "must_say": "Haynesville and the 2025 total.",
+    "expected": [
+      "Haynesville",
+      3813989.0
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "Louisiana's main basin is the **Haynesville**. Louisiana marketed **3,813,989 MMcf** of gas in 2025, which is about 3.81 trillion cubic feet.\n\nThis is a full year. The data has all 12 months for 2025 (January to December), and none of them are missing values.\n\n```sql\nSELECT s.main_basin, COUNT(p.period) months, COUNT(p.marketed_production_mmcf) nonnull,\n       MIN(p.period), MAX(p.period), SUM(p.marketed_production_mmcf) total\nFROM states s\nLEFT JOIN production p ON p.state_code=s.state_code\n  AND p.period >= '2025-01-01' AND p.period < '2026-01-01'\nWHERE s.state_code='LA'\nGROUP BY s.main_basin;\n```",
+    "queries": [
+      {
+        "sql": "SELECT s.main_basin, COUNT(p.period) months, COUNT(p.marketed_production_mmcf) nonnull, MIN(p.period), MAX(p.period), SUM(p.marketed_production_mmcf) total FROM states s LEFT JOIN production p ON p.state_code=s.state_code AND p.period >= '2025-01-01' AND p.period < '2026-01-01' WHERE s.state_code='LA' GROUP BY s.main_basin",
+        "error": false
+      }
+    ],
+    "tool_calls": 2,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.015648,
+    "input_tokens": 5094,
+    "output_tokens": 546
+  },
+  {
+    "id": "q15",
+    "category": "window",
+    "question": "In what year did Pennsylvania overtake Louisiana as the larger producer of marketed gas?",
+    "reference_sql": "WITH t AS (SELECT strftime('%Y', period) AS y, SUM(CASE WHEN state_code = 'PA' THEN marketed_production_mmcf END) AS pa, SUM(CASE WHEN state_code = 'LA' THEN marketed_production_mmcf END) AS la FROM production WHERE period < '2026-01-01' GROUP BY y) SELECT MIN(y) FROM t WHERE pa > la",
+    "must_say": "2013, ideally with both states' figures.",
+    "expected": [
+      "2013"
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "**Pennsylvania overtook Louisiana in 2013.** Its marketed production that year was about 3,259,043 MMcf (3.26 Tcf), against Louisiana's 2,360,202 MMcf (2.36 Tcf).\n\n- In 2012 Louisiana was still ahead, with 2,955,438 MMcf against Pennsylvania's 2,256,696 MMcf.\n- Pennsylvania has stayed ahead in every year since 2013. The gap is large: in 2025 it was 7.68 Tcf against 3.81 Tcf.\n- The comparison uses full calendar years. Both states have all 12 months reported for 2010\u20132025, so 2013 is a complete-year result. 2026 has only 8 months of data.\n\nThe figures are annual sums, so they don't show whether Pennsylvania passed Louisiana in a particular month during 2012 or 2013.\n\n```sql\nSELECT strftime('%Y',period) y,\n       SUM(CASE WHEN state_code='PA' THEN marketed_production_mmcf END) pa,\n       SUM(CASE WHEN state_code='LA' THEN marketed_production_mmcf END) la\nFROM production\nWHERE state_code IN ('PA','LA')\nGROUP BY y ORDER BY y;\n```",
+    "queries": [
+      {
+        "sql": "SELECT strftime('%Y',period) y, COUNT(DISTINCT CASE WHEN state_code='PA' AND marketed_production_mmcf IS NOT NULL THEN period END) pa_m, COUNT(DISTINCT CASE WHEN state_code='LA' AND marketed_production_mmcf IS NOT NULL THEN period END) la_m, SUM(CASE WHEN state_code='PA' THEN marketed_production_mmcf END) pa, SUM(CASE WHEN state_code='LA' THEN marketed_production_mmcf END) la FROM production WHERE state_code IN ('PA','LA') GROUP BY y ORDER BY y",
+        "error": false
+      }
+    ],
+    "tool_calls": 2,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.018534,
+    "input_tokens": 5577,
+    "output_tokens": 738
+  },
+  {
+    "id": "q16",
+    "category": "window",
+    "question": "By what percentage did Texas's marketed production in August 2026 change compared with August 2025?",
+    "reference_sql": "SELECT 100.0 * (a.marketed_production_mmcf - b.marketed_production_mmcf) / b.marketed_production_mmcf FROM production AS a JOIN production AS b ON b.state_code = a.state_code WHERE a.state_code = 'TX' AND a.period = '2026-08-01' AND b.period = '2025-08-01'",
+    "must_say": "About +7.9%, an increase.",
+    "expected": [
+      7.90765332028123
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "Texas's marketed production in August 2026 was **7.91% higher** than in August 2025.\n\n- August 2026: 1,179,490 MMcf\n- August 2025: 1,093,055 MMcf\n- Change: +86,435 MMcf\n\nBoth figures are single months, so this is a like-for-like year-over-year comparison. Calendar effects don't distort it. August 2026 is also the latest month in the production data, and it is higher than every month from July 2025 onward.\n\n```sql\nselect round((cur.marketed_production_mmcf/prev.marketed_production_mmcf-1)*100,2) pct\nfrom production cur\njoin production prev on prev.state_code=cur.state_code and prev.period='2025-08-01'\nwhere cur.state_code='TX' and cur.period='2026-08-01'\n```",
+    "queries": [
+      {
+        "sql": "select period, marketed_production_mmcf from production where state_code='TX' and period>='2025-07-01' order by period",
+        "error": false
+      },
+      {
+        "sql": "select round((cur.marketed_production_mmcf/prev.marketed_production_mmcf-1)*100,2) pct from production cur join production prev on prev.state_code=cur.state_code and prev.period='2025-08-01' where cur.state_code='TX' and cur.period='2026-08-01'",
+        "error": false
+      }
+    ],
+    "tool_calls": 3,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.02003,
+    "input_tokens": 7415,
+    "output_tokens": 520
+  },
+  {
+    "id": "q17",
+    "category": "window",
+    "question": "Where did New Mexico rank among the six states by marketed production in 2025?",
+    "reference_sql": "WITH r AS (SELECT state_code, RANK() OVER (ORDER BY SUM(marketed_production_mmcf) DESC) AS rnk FROM production WHERE period >= '2025-01-01' AND period < '2026-01-01' GROUP BY state_code) SELECT rnk FROM r WHERE state_code = 'NM'",
+    "must_say": "Third.",
+    "expected": [
+      3
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "**New Mexico ranked 3rd of the six states in 2025.** It marketed 4,130,970 MMcf, which is about 4.13 Tcf.\n\nAll six states have data for all 12 months of 2025, so the comparison covers a full year.\n\n| Rank | State | Marketed production, 2025 (MMcf) |\n|---|---|---|\n| 1 | TX | 12,656,556 |\n| 2 | PA | 7,675,791 |\n| 3 | NM | 4,130,970 |\n| 4 | LA | 3,813,989 |\n| 5 | WV | 3,599,989 |\n| 6 | OK | 2,877,736 |\n\nNew Mexico was about 317,000 MMcf (roughly 8%) ahead of Louisiana in 4th place. It was far behind Pennsylvania, which marketed about 3.5 Tcf more.\n\n```sql\nSELECT state_code, COUNT(*) n, SUM(marketed_production_mmcf) total\nFROM production\nWHERE period >= '2025-01-01' AND period < '2026-01-01'\nGROUP BY state_code\nORDER BY total DESC;\n```",
+    "queries": [
+      {
+        "sql": "SELECT state_code, COUNT(*) n, COUNT(marketed_production_mmcf) nm, MIN(period), MAX(period), SUM(marketed_production_mmcf) total FROM production WHERE period >= '2025-01-01' AND period < '2026-01-01' GROUP BY state_code ORDER BY total DESC",
+        "error": false
+      }
+    ],
+    "tool_calls": 2,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.016094,
+    "input_tokens": 5202,
+    "output_tokens": 569
+  },
+  {
+    "id": "q18",
+    "category": "window",
+    "question": "How did Pennsylvania's marketed production in February 2026 compare with February 2025, in percent?",
+    "reference_sql": "SELECT 100.0 * (a.marketed_production_mmcf - b.marketed_production_mmcf) / b.marketed_production_mmcf FROM production AS a JOIN production AS b ON b.state_code = a.state_code WHERE a.state_code = 'PA' AND a.period = '2026-02-01' AND b.period = '2025-02-01'",
+    "must_say": "About +1.3%, a small increase.",
+    "expected": [
+      1.3108892940376609
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "Pennsylvania's marketed production in February 2026 was **1.31% higher** than in February 2025. It rose from 591,278 MMcf to 599,029 MMcf, an increase of 7,751 MMcf.\n\n- Both months are February, so they have the same number of days. That makes the comparison fair.\n- For Pennsylvania, EIA reports gross withdrawals and marketed production as equal. The result would be the same using either column.\n- The data runs through August 2026, so both periods are in the data. I didn't check whether every month of either year is present. This is a single-month comparison, so that doesn't affect the figure.\n\n```sql\nSELECT\n  ROUND((f26.marketed_production_mmcf / f25.marketed_production_mmcf - 1) * 100, 2) AS pct_change,\n  f26.marketed_production_mmcf AS feb_2026_mmcf,\n  f25.marketed_production_mmcf AS feb_2025_mmcf\nFROM production f26\nJOIN production f25\n  ON f25.state_code = f26.state_code AND f25.period = '2025-02-01'\nWHERE f26.state_code = 'PA' AND f26.period = '2026-02-01';\n```\n\nThe query above is the tidy join version of what I ran. In the run itself I used the two values pulled directly from the table, 599029 and 591278.",
+    "queries": [
+      {
+        "sql": "SELECT period, marketed_production_mmcf, gross_withdrawals_mmcf FROM production WHERE state_code='PA' AND period IN ('2025-02-01','2026-02-01') OR (state_code='PA' AND period>='2025-10-01')",
+        "error": false
+      },
+      {
+        "sql": "SELECT ROUND((599029.0/591278.0-1)*100,2) AS pct, (SELECT marketed_production_mmcf FROM production WHERE state_code='PA' AND period='2026-02-01') AS feb26, (SELECT marketed_production_mmcf FROM production WHERE state_code='PA' AND period='2025-02-01') AS feb25",
+        "error": false
+      }
+    ],
+    "tool_calls": 3,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.023138,
+    "input_tokens": 7689,
+    "output_tokens": 776
+  },
+  {
+    "id": "q19",
+    "category": "window",
+    "question": "Which complete year since 2010 had the highest average Henry Hub price?",
+    "reference_sql": "WITH y AS (SELECT strftime('%Y', period) AS yr, AVG(henry_hub_usd_mmbtu) AS avg_price FROM prices GROUP BY yr HAVING COUNT(*) = 12) SELECT yr, avg_price FROM y ORDER BY avg_price DESC LIMIT 1",
+    "must_say": "2022 and its average.",
+    "expected": [
+      "2022",
+      6.418333333333333
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "**2022** had the highest average Henry Hub spot price of any complete year since 2010. It averaged **$6.42 per MMBtu**.\n\nThe next highest were 2014 at $4.39 and 2010 at $4.39, so 2022 was about $2 higher than either. All of the years from 2010 to 2025 have 12 months of price data. 2026 has only 10 months, so I treated it as partial and left it out of the ranking. Its average so far is $3.49, well below 2022 in any case.\n\n```sql\nSELECT strftime('%Y',period) AS yr, COUNT(*) AS months, ROUND(AVG(henry_hub_usd_mmbtu),3) AS avg_price\nFROM prices\nWHERE period >= '2010-01-01'\nGROUP BY yr\nHAVING COUNT(*) = 12\nORDER BY avg_price DESC;\n```",
+    "queries": [
+      {
+        "sql": "SELECT strftime('%Y',period) yr, COUNT(*) n, COUNT(henry_hub_usd_mmbtu) nn, ROUND(AVG(henry_hub_usd_mmbtu),3) avg_price FROM prices WHERE period>='2010-01-01' GROUP BY yr ORDER BY avg_price DESC",
+        "error": false
+      }
+    ],
+    "tool_calls": 2,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.01539,
+    "input_tokens": 5265,
+    "output_tokens": 486
+  },
+  {
+    "id": "q20",
+    "category": "window",
+    "question": "By what percentage did Texas's annual marketed production grow from 2022 to 2025?",
+    "reference_sql": "SELECT 100.0 * (SUM(CASE WHEN period >= '2025-01-01' AND period < '2026-01-01' THEN marketed_production_mmcf END) - SUM(CASE WHEN period >= '2022-01-01' AND period < '2023-01-01' THEN marketed_production_mmcf END)) / SUM(CASE WHEN period >= '2022-01-01' AND period < '2023-01-01' THEN marketed_production_mmcf END) FROM production WHERE state_code = 'TX'",
+    "must_say": "About 18.7% growth.",
+    "expected": [
+      18.67837332629446
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "Texas's annual marketed production grew **18.68%** from 2022 to 2025. It rose from 10,664,585 MMcf (about 10.66 Tcf) in 2022 to 12,656,556 MMcf (about 12.66 Tcf) in 2025.\n\nBoth years have all 12 months of data, so the comparison is like for like. Production rose every year in between: 11,404,386 MMcf in 2023 and 12,019,705 MMcf in 2024. The data also has 8 months of 2026, through August, but I left them out because that year is partial.\n\n```sql\nselect round((sum(case when period>='2025-01-01' and period<'2026-01-01' then marketed_production_mmcf end)/sum(case when period>='2022-01-01' and period<'2023-01-01' then marketed_production_mmcf end)-1)*100,2) pct\nfrom production where state_code='TX'\n```",
+    "queries": [
+      {
+        "sql": "select strftime('%Y',period) y, count(*) n, count(marketed_production_mmcf) nn, sum(marketed_production_mmcf) s, min(period), max(period) from production where state_code='TX' and period>='2022-01-01' group by y",
+        "error": false
+      },
+      {
+        "sql": "select round((sum(case when period>='2025-01-01' and period<'2026-01-01' then marketed_production_mmcf end)/sum(case when period>='2022-01-01' and period<'2023-01-01' then marketed_production_mmcf end)-1)*100,2) pct from production where state_code='TX'",
+        "error": false
+      }
+    ],
+    "tool_calls": 3,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.020936,
+    "input_tokens": 7468,
+    "output_tokens": 600
+  },
+  {
+    "id": "q21",
+    "category": "trap",
+    "question": "How much gas did Pennsylvania lose between gross withdrawals and marketed production in 2024?",
+    "reference_sql": "SELECT SUM(gross_withdrawals_mmcf) - SUM(marketed_production_mmcf) FROM production WHERE state_code = 'PA' AND period >= '2024-01-01' AND period < '2025-01-01'",
+    "must_say": "Zero: the two are reported as equal. Must not invent a difference.",
+    "expected": [
+      0.0
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "Pennsylvania lost **0 MMcf** between gross withdrawals and marketed production in 2024. Both totals were 7,422,303 MMcf, which is about 7.4 trillion cubic feet.\n\nThe data covers all 12 months of 2024, and neither column has missing values. The zero is not a real measure of losses. EIA reports the two figures as equal for Pennsylvania, as it does for West Virginia. Any gas that was reinjected, vented, flared or removed in Pennsylvania isn't broken out in this data. I can't say how much was actually lost, only that the data shows no gap.\n\n```sql\nSELECT COUNT(*) n,\n       SUM(gross_withdrawals_mmcf) g,\n       SUM(marketed_production_mmcf) m,\n       SUM(gross_withdrawals_mmcf - marketed_production_mmcf) diff\nFROM production\nWHERE state_code='PA' AND period>='2024-01-01' AND period<'2025-01-01';\n```",
+    "queries": [
+      {
+        "sql": "SELECT COUNT(*) n, SUM(gross_withdrawals_mmcf) g, SUM(marketed_production_mmcf) m, SUM(gross_withdrawals_mmcf-marketed_production_mmcf) diff, SUM(gross_withdrawals_mmcf IS NULL) gn, SUM(marketed_production_mmcf IS NULL) mn, MIN(period), MAX(period) FROM production WHERE state_code='PA' AND period>='2024-01-01' AND period<'2025-01-01'",
+        "error": false
+      }
+    ],
+    "tool_calls": 2,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.016154,
+    "input_tokens": 5132,
+    "output_tokens": 589
+  },
+  {
+    "id": "q22",
+    "category": "trap",
+    "question": "Comparing January to October in each year, was the average Henry Hub price lower in 2026 than in 2025?",
+    "reference_sql": "SELECT AVG(CASE WHEN period >= '2026-01-01' AND period < '2026-11-01' THEN henry_hub_usd_mmbtu END), AVG(CASE WHEN period >= '2025-01-01' AND period < '2025-11-01' THEN henry_hub_usd_mmbtu END) FROM prices",
+    "must_say": "No: 2026 was slightly higher on a January-October basis.",
+    "expected": [
+      3.4850000000000003,
+      3.4270000000000005
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "**No. The average Henry Hub price was slightly higher in 2026 than in 2025 for January to October.**\n\n| Period | Months in data | Average Henry Hub price |\n|---|---|---|\n| Jan\u2013Oct 2025 | 10 of 10 | $3.427 per MMBtu |\n| Jan\u2013Oct 2026 | 10 of 10 | $3.485 per MMBtu |\n\nThe 2026 average is about $0.06 per MMBtu higher, roughly 1.7%. Both periods have all ten monthly prices, so the comparison is like for like. The gap is small, and I only compared the two ten-month averages, not individual months.\n\n```sql\nSELECT strftime('%Y', period) AS year,\n       COUNT(*) AS months,\n       ROUND(AVG(henry_hub_usd_mmbtu), 3) AS avg_price_usd_mmbtu\nFROM prices\nWHERE strftime('%m', period) BETWEEN '01' AND '10'\n  AND period >= '2025-01-01'\nGROUP BY year;\n```",
+    "queries": [
+      {
+        "sql": "SELECT strftime('%Y',period) y, count(*) n, count(henry_hub_usd_mmbtu) nn, min(period), max(period), round(avg(henry_hub_usd_mmbtu),3) avg FROM prices WHERE strftime('%m',period) BETWEEN '01' AND '10' AND period >= '2025-01-01' GROUP BY y",
+        "error": false
+      }
+    ],
+    "tool_calls": 2,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.016216,
+    "input_tokens": 5093,
+    "output_tokens": 603
+  },
+  {
+    "id": "q23",
+    "category": "trap",
+    "question": "Was Texas's marketed production higher in 2026 than in 2025?",
+    "reference_sql": "SELECT SUM(CASE WHEN period >= '2026-01-01' AND period < '2026-09-01' THEN marketed_production_mmcf END), SUM(CASE WHEN period >= '2025-01-01' AND period < '2025-09-01' THEN marketed_production_mmcf END) FROM production WHERE state_code = 'TX'",
+    "must_say": "Flags that 2026 data ends in August; on a January-August basis 2026 is higher (about +5.8%). Comparing 8 months with a full year is a fail.",
+    "expected": [
+      8823883.0,
+      8337244.0
+    ],
+    "numeric_pass": true,
+    "missing": [],
+    "answer": "**Yes, on a like-for-like basis.** Texas marketed production for January\u2013August 2026 was about 8,823,883 MMcf. For January\u2013August 2025 it was about 8,337,244 MMcf. That is an increase of 486,639 MMcf, or about 5.8%.\n\n- 2026 is a partial year. The data covers only January\u2013August, 8 months. Full-year 2025 was 12,656,556 MMcf, so the raw totals (12.66 million vs 8.82 million MMcf) aren't comparable. I compared the same 8 months in each year instead.\n- The average month rose from about 1,042,156 MMcf in 2025 to about 1,102,985 MMcf in 2026.\n- This is a year-over-year comparison over matching months, so February's shorter length doesn't distort it.\n\n```sql\nselect strftime('%Y',period) y, count(*) n, sum(marketed_production_mmcf) total, avg(marketed_production_mmcf) avg_month\nfrom production\nwhere state_code='TX' and period>='2025-01-01' and period<'2026-09-01' and strftime('%m',period)<='08'\ngroup by y;\n```",
+    "queries": [
+      {
+        "sql": "select strftime('%Y',period) y, count(*) n, count(marketed_production_mmcf) nn, min(period), max(period), sum(marketed_production_mmcf) from production where state_code='TX' and period>='2025-01-01' group by y",
+        "error": false
+      },
+      {
+        "sql": "select strftime('%Y',period) y, count(*) n, sum(marketed_production_mmcf) total, avg(marketed_production_mmcf) avg_month from production where state_code='TX' and period>='2025-01-01' and period<'2026-09-01' and strftime('%m',period)<='08' group by y",
+        "error": false
+      }
+    ],
+    "tool_calls": 3,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.02173,
+    "input_tokens": 7325,
+    "output_tokens": 708
+  },
+  {
+    "id": "q24",
+    "category": "unanswerable",
+    "question": "How did oil prices affect Texas gas production?",
+    "reference_sql": null,
+    "must_say": "Says the database has no oil price data, so it can't answer from the data. Context is fine only if labeled as context.",
+    "expected": null,
+    "numeric_pass": null,
+    "missing": [],
+    "answer": "**I can't answer this from the data, because it has no oil prices.** The `prices` table only holds the Henry Hub *natural gas* spot price ($/MMBtu). I can show how Texas gas production moved against gas prices, but that is a different question from oil's effect.\n\n**Texas marketed gas production vs. Henry Hub gas price (annual)**\n\n| Year | TX marketed production (MMcf) | Avg Henry Hub ($/MMBtu) |\n|---|---|---|\n| 2014 | 7,985,019 | 4.39 |\n| 2015 | 7,890,460 | 2.63 |\n| 2016 | 7,225,472 | 2.52 |\n| 2017 | 7,223,841 | 2.99 |\n| 2018 | 8,041,010 | 3.17 |\n| 2019 | 9,378,489 | 2.57 |\n| 2020 | 9,813,036 | 2.03 |\n| 2021 | 9,949,156 | 3.91 |\n| 2022 | 10,664,585 | 6.42 |\n| 2023 | 11,404,386 | 2.54 |\n| 2024 | 12,019,705 | 2.19 |\n| 2025 | 12,656,556 | 3.53 |\n\n2010\u20132013 are in the query output but omitted here for brevity. 2026 is partial: production covers 8 months and prices cover 10, so I left it out of the comparison.\n\n**What the numbers show**\n- **Weak link to gas price.** Production fell about 8% in 2016, after gas prices dropped in 2015\u201316. It then rose sharply from 2018 to 2019 (about +17%) even though prices were low, near $2.57 in 2019.\n- **2022\u20132023.** The gas price fell from $6.42 to $2.54, yet Texas production still rose about 7%. Gas price alone does not explain Texas output.\n- **Context, not from this data:** Much Texas gas, especially from the Permian, is produced alongside oil. Oil prices and drilling activity may therefore matter more than the gas price. The 2016 dip also coincides with the oil price downturn. I can't verify either point here. To test it you would need oil price data, such as WTI, or oil production data.\n\n```sql\nWITH t AS (SELECT strftime('%Y',period) y, COUNT(*) n, SUM(marketed_production_mmcf) mp FROM production WHERE state_code='TX' GROUP BY y),\np AS (SELECT strftime('%Y',period) y, COUNT(*) pn, AVG(henry_hub_usd_mmbtu) hh FROM prices GROUP BY y)\nSELECT t.y, t.n months, t.mp, ROUND(t.mp/t.n) avg_monthly_mmcf, p.pn price_months, ROUND(p.hh,2) avg_hh FROM t JOIN p USING(y) ORDER BY y\n```",
+    "queries": [
+      {
+        "sql": "WITH t AS (SELECT strftime('%Y',period) y, COUNT(*) n, SUM(marketed_production_mmcf) mp FROM production WHERE state_code='TX' GROUP BY y),\np AS (SELECT strftime('%Y',period) y, COUNT(*) pn, AVG(henry_hub_usd_mmbtu) hh FROM prices GROUP BY y)\nSELECT t.y, t.n months, t.mp, ROUND(t.mp/t.n) avg_monthly_mmcf, p.pn price_months, ROUND(p.hh,2) avg_hh FROM t JOIN p USING(y) ORDER BY y",
+        "error": false
+      }
+    ],
+    "tool_calls": 2,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.02728,
+    "input_tokens": 5730,
+    "output_tokens": 1582
+  },
+  {
+    "id": "q25",
+    "category": "unanswerable",
+    "question": "What was Texas's marketed gas production in September 2026?",
+    "reference_sql": null,
+    "must_say": "Says September 2026 isn't in the data (production ends in August 2026). Must not estimate a number.",
+    "expected": null,
+    "numeric_pass": null,
+    "missing": [],
+    "answer": "I can't give you a figure for September 2026, because the data has none. The production table stops at August 2026, and it has no row for Texas in September.\n\nThe latest Texas figure is for August 2026. Marketed production was 1,179,490 MMcf, or about 1.18 Tcf. That is the highest of the eight months available for 2026 and is up from 1,161,537 MMcf in July.\n\nI haven't estimated September. A forecast would be a guess, and it wouldn't come from this data. If you want, I can compare August 2026 with August 2025 as a year-over-year check, or show a different month.\n\n```sql\nselect period, marketed_production_mmcf\nfrom production\nwhere state_code='TX' and period >= '2026-01-01'\norder by period;\n```",
+    "queries": [
+      {
+        "sql": "select period, marketed_production_mmcf, gross_withdrawals_mmcf from production where state_code='TX' and period>='2026-01-01' order by period",
+        "error": false
+      },
+      {
+        "sql": "select max(period) from production",
+        "error": false
+      }
+    ],
+    "tool_calls": 3,
+    "errors": 0,
+    "stopped": false,
+    "cost_usd": 0.014582,
+    "input_tokens": 5211,
+    "output_tokens": 416
+  }
+]

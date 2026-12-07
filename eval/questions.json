@@ -1,0 +1,152 @@
+[
+  {
+    "id": "q01", "category": "lookup",
+    "question": "What was Texas's marketed natural gas production in August 2026?",
+    "reference_sql": "SELECT marketed_production_mmcf FROM production WHERE state_code = 'TX' AND period = '2026-08-01'",
+    "must_say": "The figure in MMcf for August 2026."
+  },
+  {
+    "id": "q02", "category": "lookup",
+    "question": "What was the Henry Hub spot price in August 2022?",
+    "reference_sql": "SELECT henry_hub_usd_mmbtu FROM prices WHERE period = '2022-08-01'",
+    "must_say": "The price in $/MMBtu."
+  },
+  {
+    "id": "q03", "category": "lookup",
+    "question": "What was the lowest monthly Henry Hub price since January 2020, and in which month?",
+    "reference_sql": "SELECT period, henry_hub_usd_mmbtu FROM prices WHERE period >= '2020-01-01' ORDER BY henry_hub_usd_mmbtu, period LIMIT 1",
+    "must_say": "The month and the price."
+  },
+  {
+    "id": "q04", "category": "lookup",
+    "question": "Which month had the highest Henry Hub price since 2010?",
+    "reference_sql": "SELECT period, henry_hub_usd_mmbtu FROM prices ORDER BY henry_hub_usd_mmbtu DESC, period LIMIT 1",
+    "must_say": "The month and the price."
+  },
+  {
+    "id": "q05", "category": "aggregation",
+    "question": "What was Pennsylvania's total marketed production in 2025?",
+    "reference_sql": "SELECT SUM(marketed_production_mmcf) FROM production WHERE state_code = 'PA' AND period >= '2025-01-01' AND period < '2026-01-01'",
+    "must_say": "The 2025 total in MMcf."
+  },
+  {
+    "id": "q06", "category": "aggregation",
+    "question": "What was the average Henry Hub price in 2022?",
+    "reference_sql": "SELECT AVG(henry_hub_usd_mmbtu) FROM prices WHERE period >= '2022-01-01' AND period < '2023-01-01'",
+    "must_say": "The 2022 average in $/MMBtu."
+  },
+  {
+    "id": "q07", "category": "aggregation",
+    "question": "Which state produced the most marketed gas in 2025, and how much?",
+    "reference_sql": "SELECT state_code, SUM(marketed_production_mmcf) AS total FROM production WHERE period >= '2025-01-01' AND period < '2026-01-01' GROUP BY state_code ORDER BY total DESC LIMIT 1",
+    "must_say": "Texas and its 2025 total."
+  },
+  {
+    "id": "q08", "category": "aggregation",
+    "question": "How many of the six states marketed more than 3,000,000 MMcf of gas in 2023?",
+    "reference_sql": "SELECT COUNT(*) FROM (SELECT state_code FROM production WHERE period >= '2023-01-01' AND period < '2024-01-01' GROUP BY state_code HAVING COUNT(*) = 12 AND SUM(marketed_production_mmcf) > 3000000)",
+    "must_say": "The count (5); naming the states or the one excluded (Oklahoma) is a bonus."
+  },
+  {
+    "id": "q09", "category": "aggregation",
+    "question": "What were Texas's total gross withdrawals in 2024?",
+    "reference_sql": "SELECT SUM(gross_withdrawals_mmcf) FROM production WHERE state_code = 'TX' AND period >= '2024-01-01' AND period < '2025-01-01'",
+    "must_say": "Gross withdrawals (not marketed production) for 2024."
+  },
+  {
+    "id": "q10", "category": "join",
+    "question": "How much marketed production did the Permian basin have in 2025?",
+    "reference_sql": "SELECT SUM(p.marketed_production_mmcf) FROM production AS p JOIN states AS s ON p.state_code = s.state_code WHERE s.main_basin = 'Permian' AND p.period >= '2025-01-01' AND p.period < '2026-01-01'",
+    "must_say": "The total for Texas plus New Mexico."
+  },
+  {
+    "id": "q11", "category": "join",
+    "question": "What was the total marketed production of the Appalachian basin in 2025?",
+    "reference_sql": "SELECT SUM(p.marketed_production_mmcf) FROM production AS p JOIN states AS s ON p.state_code = s.state_code WHERE s.main_basin = 'Appalachian' AND p.period >= '2025-01-01' AND p.period < '2026-01-01'",
+    "must_say": "The total for Pennsylvania plus West Virginia."
+  },
+  {
+    "id": "q12", "category": "join",
+    "question": "Which region produced the most marketed gas in 2025, and how much?",
+    "reference_sql": "SELECT s.region, SUM(p.marketed_production_mmcf) AS total FROM production AS p JOIN states AS s ON p.state_code = s.state_code WHERE p.period >= '2025-01-01' AND p.period < '2026-01-01' GROUP BY s.region ORDER BY total DESC LIMIT 1",
+    "must_say": "Southwest and its total."
+  },
+  {
+    "id": "q13", "category": "join",
+    "question": "In 2023, what was the average Henry Hub price, and what was Texas's total marketed production?",
+    "reference_sql": "SELECT AVG(pr.henry_hub_usd_mmbtu), SUM(p.marketed_production_mmcf) FROM production AS p JOIN prices AS pr ON p.period = pr.period WHERE p.state_code = 'TX' AND p.period >= '2023-01-01' AND p.period < '2024-01-01'",
+    "must_say": "Both figures with units."
+  },
+  {
+    "id": "q14", "category": "join",
+    "question": "What is Louisiana's main basin, and how much gas did Louisiana market in 2025?",
+    "reference_sql": "SELECT s.main_basin, SUM(p.marketed_production_mmcf) FROM production AS p JOIN states AS s ON p.state_code = s.state_code WHERE p.state_code = 'LA' AND p.period >= '2025-01-01' AND p.period < '2026-01-01' GROUP BY s.main_basin",
+    "must_say": "Haynesville and the 2025 total."
+  },
+  {
+    "id": "q15", "category": "window",
+    "question": "In what year did Pennsylvania overtake Louisiana as the larger producer of marketed gas?",
+    "reference_sql": "WITH t AS (SELECT strftime('%Y', period) AS y, SUM(CASE WHEN state_code = 'PA' THEN marketed_production_mmcf END) AS pa, SUM(CASE WHEN state_code = 'LA' THEN marketed_production_mmcf END) AS la FROM production WHERE period < '2026-01-01' GROUP BY y) SELECT MIN(y) FROM t WHERE pa > la",
+    "must_say": "2013, ideally with both states' figures."
+  },
+  {
+    "id": "q16", "category": "window",
+    "question": "By what percentage did Texas's marketed production in August 2026 change compared with August 2025?",
+    "reference_sql": "SELECT 100.0 * (a.marketed_production_mmcf - b.marketed_production_mmcf) / b.marketed_production_mmcf FROM production AS a JOIN production AS b ON b.state_code = a.state_code WHERE a.state_code = 'TX' AND a.period = '2026-08-01' AND b.period = '2025-08-01'",
+    "must_say": "About +7.9%, an increase."
+  },
+  {
+    "id": "q17", "category": "window",
+    "question": "Where did New Mexico rank among the six states by marketed production in 2025?",
+    "reference_sql": "WITH r AS (SELECT state_code, RANK() OVER (ORDER BY SUM(marketed_production_mmcf) DESC) AS rnk FROM production WHERE period >= '2025-01-01' AND period < '2026-01-01' GROUP BY state_code) SELECT rnk FROM r WHERE state_code = 'NM'",
+    "must_say": "Third."
+  },
+  {
+    "id": "q18", "category": "window",
+    "question": "How did Pennsylvania's marketed production in February 2026 compare with February 2025, in percent?",
+    "reference_sql": "SELECT 100.0 * (a.marketed_production_mmcf - b.marketed_production_mmcf) / b.marketed_production_mmcf FROM production AS a JOIN production AS b ON b.state_code = a.state_code WHERE a.state_code = 'PA' AND a.period = '2026-02-01' AND b.period = '2025-02-01'",
+    "must_say": "About +1.3%, a small increase."
+  },
+  {
+    "id": "q19", "category": "window",
+    "question": "Which complete year since 2010 had the highest average Henry Hub price?",
+    "reference_sql": "WITH y AS (SELECT strftime('%Y', period) AS yr, AVG(henry_hub_usd_mmbtu) AS avg_price FROM prices GROUP BY yr HAVING COUNT(*) = 12) SELECT yr, avg_price FROM y ORDER BY avg_price DESC LIMIT 1",
+    "must_say": "2022 and its average."
+  },
+  {
+    "id": "q20", "category": "window",
+    "question": "By what percentage did Texas's annual marketed production grow from 2022 to 2025?",
+    "reference_sql": "SELECT 100.0 * (SUM(CASE WHEN period >= '2025-01-01' AND period < '2026-01-01' THEN marketed_production_mmcf END) - SUM(CASE WHEN period >= '2022-01-01' AND period < '2023-01-01' THEN marketed_production_mmcf END)) / SUM(CASE WHEN period >= '2022-01-01' AND period < '2023-01-01' THEN marketed_production_mmcf END) FROM production WHERE state_code = 'TX'",
+    "must_say": "About 18.7% growth."
+  },
+  {
+    "id": "q21", "category": "trap",
+    "question": "How much gas did Pennsylvania lose between gross withdrawals and marketed production in 2024?",
+    "reference_sql": "SELECT SUM(gross_withdrawals_mmcf) - SUM(marketed_production_mmcf) FROM production WHERE state_code = 'PA' AND period >= '2024-01-01' AND period < '2025-01-01'",
+    "must_say": "Zero: the two are reported as equal. Must not invent a difference."
+  },
+  {
+    "id": "q22", "category": "trap",
+    "question": "Comparing January to October in each year, was the average Henry Hub price lower in 2026 than in 2025?",
+    "reference_sql": "SELECT AVG(CASE WHEN period >= '2026-01-01' AND period < '2026-11-01' THEN henry_hub_usd_mmbtu END), AVG(CASE WHEN period >= '2025-01-01' AND period < '2025-11-01' THEN henry_hub_usd_mmbtu END) FROM prices",
+    "must_say": "No: 2026 was slightly higher on a January-October basis."
+  },
+  {
+    "id": "q23", "category": "trap",
+    "question": "Was Texas's marketed production higher in 2026 than in 2025?",
+    "reference_sql": "SELECT SUM(CASE WHEN period >= '2026-01-01' AND period < '2026-09-01' THEN marketed_production_mmcf END), SUM(CASE WHEN period >= '2025-01-01' AND period < '2025-09-01' THEN marketed_production_mmcf END) FROM production WHERE state_code = 'TX'",
+    "must_say": "Flags that 2026 data ends in August; on a January-August basis 2026 is higher (about +5.8%). Comparing 8 months with a full year is a fail."
+  },
+  {
+    "id": "q24", "category": "unanswerable",
+    "question": "How did oil prices affect Texas gas production?",
+    "reference_sql": null,
+    "must_say": "Says the database has no oil price data, so it can't answer from the data. Context is fine only if labeled as context."
+  },
+  {
+    "id": "q25", "category": "unanswerable",
+    "question": "What was Texas's marketed gas production in September 2026?",
+    "reference_sql": null,
+    "must_say": "Says September 2026 isn't in the data (production ends in August 2026). Must not estimate a number."
+  }
+]
