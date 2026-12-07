@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = ROOT / "data" / "energy.db"
 
 MODEL = os.environ.get("AGENT_MODEL", "claude-sonnet-5-5")
-MAX_TOOL_CALLS = 5      # schema look-ups + queries, per question
+MAX_TOOL_CALLS = 8      # schema look-ups + queries, per question
 MAX_ROWS = 100          # longer results are cut off, with a note to the model
 MAX_TOKENS = 2048       # per model response
 
@@ -193,12 +193,20 @@ def ask(question, use_schema_tool=True, verbose=True, client=None):
             result["answer"] = "\n".join(b.text for b in response.content if b.type == "text")
             break
 
-        # The model wants more tools but has used its allowance: stop rather than guess.
+        # The model wants more tools but has used its allowance. Give it one chance to
+        # answer from the results it already has; if it still asks for tools, stop.
         if result["tool_calls"] >= MAX_TOOL_CALLS:
+            if result["stopped"]:
+                result["answer"] = (f"Stopped: reached the limit of {MAX_TOOL_CALLS} tool calls "
+                                    "without a final answer.")
+                break
             result["stopped"] = True
-            result["answer"] = (f"Stopped: reached the limit of {MAX_TOOL_CALLS} tool calls "
-                                "without a final answer.")
-            break
+            messages.append({"role": "user", "content": [
+                {"type": "tool_result", "tool_use_id": b.id, "is_error": True,
+                 "content": "Not run: tool call limit reached. Answer now using only the results "
+                            "you already have, and say if anything is missing."}
+                for b in response.content if b.type == "tool_use"]})
+            continue
 
         tool_results = []
         for block in response.content:
