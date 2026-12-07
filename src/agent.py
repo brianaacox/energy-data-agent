@@ -62,7 +62,12 @@ How to answer:
 - Lead with the direct answer, including the key numbers and their units.
 - Then explain briefly what the numbers show. If you add context that is not in the data \
 (for example, why production changed), label it as context, not as a finding.
-- Finish with the SQL you used for the final answer, in a ```sql block."""
+- Units: report volumes in MMcf, as the data stores them. Don't convert to Bcf, Tcf or daily rates \
+unless the question asks. If it does, do the conversion in SQL, never in your head: 1 Bcf = 1,000 MMcf, \
+1 Tcf = 1,000,000 MMcf, and a daily rate is the total divided by the number of days in the period.
+- Before you answer, check every sentence against your query results. Don't describe a table in a way \
+its rows don't show.
+- Finish with the SQL you used for the final answer, copied exactly from a query you ran, in a ```sql block."""
 
 SCHEMA_TOOL = {
     "name": "get_schema",
