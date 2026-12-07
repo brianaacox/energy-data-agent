@@ -4,7 +4,7 @@ I built an agent that answers questions about US natural gas data in plain Engli
 
 On a 25-question test set I wrote and checked by hand, it got 80% right on the first version. All of the number errors had the same cause. After I fixed that, it got all 25 right (more on that below, including why the 100% needs an asterisk).
 
-Demo: *(link to the demo recording)*
+Demo: [watch the 90-second demo](https://youtu.be/VUtfVmW_2yA)
 
 ## Why I built this
 
@@ -23,7 +23,7 @@ Pennsylvania overtook Louisiana in 2013. That year Pennsylvania's marketed produ
 
 ## How it works
 
-The agent uses the Claude API (Claude Sonnet 5.5) and has two tools. `get_schema` shows it the tables, columns and a few sample rows. `run_query` runs a single read-only query and returns either the rows or the SQLite error. The model looks at the schema, writes a query, and if the query fails it gets the error message back and tries again, up to 5 tool calls per question. If it still can't answer, it says so instead of guessing.
+The agent uses the Claude API (Claude Sonnet 5.5) and has two tools. `get_schema` shows it the tables, columns and a few sample rows. `run_query` runs a single read-only query and returns either the rows or the SQLite error. The model looks at the schema, writes a query, and if the query fails it gets the error message back and tries again, up to 8 tool calls per question. If it reaches that limit, it gets one last turn to answer from the results it already has, and says what's missing instead of guessing.
 
 The system prompt passes along the things I learned about this data the hard way: units, how dates are stored, that the latest year is usually incomplete, that February makes month-to-month comparisons misleading, and that it shouldn't report any number it didn't get from a query.
 
@@ -75,7 +75,7 @@ eval/results/         every answer and review from both evaluation runs
 
 For the production table I went with one row per state per month, with a separate column for each measure, instead of EIA's format of one row per measure. That matches how people actually ask questions about this data. It also means a query can't accidentally add the two measures together and double a total, which seemed like an easy mistake for an AI writing SQL.
 
-For errors, I let the model see the error message and retry instead of stopping at the first failure. That's basically how I debugged my own queries all week, and it's what let the agent recover when it guessed a column name wrong. The 5-call limit is there so a confused model can't keep looping and spending API credits.
+For errors, I let the model see the error message and retry instead of stopping at the first failure. That's basically how I debugged my own queries all week, and it's what let the agent recover when it guessed a column name wrong. The 8-call limit is there so a confused model can't keep looping and spending API credits. I started at 5, but after the evaluation fix the agent checked its work more carefully, and a broad question used all 5 calls without answering. So I raised the limit and added a final turn where it answers from what it already has.
 
 ## How I tested it
 
@@ -115,7 +115,7 @@ All the answers and my review sheets are in [`eval/results/`](eval/results/).
 - Monthly totals depend on how many days are in the month, so February always looks low. EIA's daily-rate series would fix that.
 - There's no oil price data. Texas gas production probably follows oil drilling more than gas prices, but this project can't test that, and the agent says so when asked.
 - 25 questions is a small test, and I ran each version once. The model's answers vary from run to run.
-- The 5-call limit is tight. One basin question in the second run used all 5 after recovering from an error.
+- I raised the tool-call limit from 5 to 8 after the evaluation, when a broad question ran out of calls. The reported scores were measured with the limit at 5. One basin question in the second run used all 5 after recovering from an error.
 
 ## What I'd do next
 
