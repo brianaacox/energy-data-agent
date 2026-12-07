@@ -3,3 +3,4 @@
 __pycache__/
 .DS_Store
 data/energy.dbdata/energy.db
+data/energy.db
